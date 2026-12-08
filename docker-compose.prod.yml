@@ -1,0 +1,31 @@
+# Single-server deployment (for example one AWS EC2 instance). Only Caddy is reachable from the internet.
+# Settings come from two files on the server that are never committed: .env.backend and .env.ai.
+# Run:  SITE_ADDRESS=api.example.com docker compose -f docker-compose.prod.yml up -d --build
+services:
+  ai:
+    build: { context: ., dockerfile: docker/ai.Dockerfile }
+    env_file: .env.ai
+    restart: unless-stopped
+
+  backend:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    env_file: .env.backend
+    environment:
+      AI_SERVICE_URL: http://ai:8000
+    depends_on: { ai: { condition: service_healthy } }
+    # Keeps files saved to local disk across rebuilds. With STORAGE_DRIVER=supabase nothing is written here.
+    volumes: [backend_uploads:/app/backend/uploads]
+    restart: unless-stopped
+
+  # HTTPS in front of the API; certificates are requested and renewed automatically.
+  caddy:
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${SITE_ADDRESS:?set SITE_ADDRESS} --to backend:4000
+    ports: ["80:80", "443:443"]
+    volumes: [caddy_data:/data]
+    depends_on: [backend]
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  backend_uploads:

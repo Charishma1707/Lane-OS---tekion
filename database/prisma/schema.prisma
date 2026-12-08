@@ -1,0 +1,1038 @@
+// LaneOS relational schema. Grouped by domain.
+generator client {
+  output   = "../../backend/node_modules/.prisma/client"
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ───────────── Enums ─────────────
+/// Three roles only. Technicians never sign up publicly (an admin invites them); admins come from the seed script.
+enum Role {
+  CUSTOMER
+  TECHNICIAN
+  ADMIN
+  DEVELOPER
+}
+
+enum VehicleDocumentType {
+  SERVICE_REPORT
+  INVOICE
+  WARRANTY
+  INSURANCE
+  REGISTRATION
+  INSPECTION_REPORT
+  IMAGE
+  OTHER
+}
+
+enum DocumentSource {
+  UPLOAD // the customer added it from the vehicle page
+  ASSISTANT // shared while talking to the assistant
+  TECHNICIAN // added by a technician during a repair
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED // technician created by an admin who has not set a password yet
+  DISABLED
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  DELAYED
+}
+
+enum AppointmentSource {
+  ONLINE
+  WALK_IN
+}
+
+enum RepairStage {
+  VEHICLE_RECEIVED
+  INSPECTION_STARTED
+  DIAGNOSIS_COMPLETE
+  WAITING_FOR_PARTS
+  WAITING_FOR_APPROVAL
+  REPAIR_IN_PROGRESS
+  QUALITY_CHECK
+  VEHICLE_READY
+  DELIVERED
+}
+
+enum PartRequestStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  ORDERED
+  ARRIVED
+}
+
+enum BayStatus {
+  FREE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum TechnicianStatus {
+  ON_SHIFT
+  ON_LEAVE
+}
+
+enum ApprovalKind {
+  AI_RECOMMENDATION
+  PART_TRANSFER
+  ESCALATION
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DisruptionType {
+  PARTS_DELAY
+  NO_SHOW
+  WALK_IN
+  TECH_UNAVAILABLE
+  BAY_UNAVAILABLE
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum PartSourceKind {
+  OWN_STORE
+  SISTER_DEALER
+  VENDOR
+  MARKETPLACE
+  REFURBISHED
+}
+
+enum AgentRunStatus {
+  RUNNING
+  COMPLETED
+  AWAITING_APPROVAL
+  FAILED
+}
+
+enum MessageSender {
+  CUSTOMER
+  ASSISTANT
+}
+
+enum MessageKind {
+  TEXT
+  QUESTION
+  PHOTO_REQUEST
+  SAFETY
+  SUMMARY
+}
+
+enum ComplaintState {
+  ASKING // the assistant still has something to ask
+  READY // enough is known to book
+}
+
+// ───────────── Identity & dealerships ─────────────
+model Dealership {
+  id        String   @id @default(uuid())
+  name      String
+  city      String
+  isPrimary Boolean  @default(false)
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime @default(now())
+
+  users        User[]
+  bays         ServiceBay[]
+  technicians  Technician[]
+  inventory    InventoryItem[]
+  appointments Appointment[]
+  analytics    AnalyticsDaily[]
+}
+
+model User {
+  id              String     @id @default(uuid())
+  email           String     @unique
+  passwordHash    String
+  name            String
+  phone           String?
+  role            Role
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?
+  language        String     @default("en")
+  dealershipId    String?
+  createdAt       DateTime   @default(now())
+
+  dealership       Dealership?    @relation(fields: [dealershipId], references: [id])
+  customer         Customer?
+  technician       Technician?
+  emailCodes       EmailCode[]
+  invitations      Invitation[]
+  notifications    Notification[]
+  approvalsDecided Approval[]     @relation("ApprovalDecider")
+  auditLogs        AuditLog[]
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  city      String
+  createdAt DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicles     Vehicle[]
+  complaints   Complaint[]
+  appointments Appointment[]
+  documents    Document[]
+  ratings      TechnicianRating[]
+}
+
+model Vehicle {
+  id                String    @id @default(uuid())
+  customerId        String
+  registrationNo    String    @unique
+  vin               String    @unique
+  make              String
+  model             String
+  variant           String?
+  fuelType          String? // PETROL | DIESEL | CNG | ELECTRIC | HYBRID
+  transmission      String? // MANUAL | AUTOMATIC | AMT | CVT | DCT
+  year              Int
+  odometerKm        Int
+  warrantyExpires   DateTime?
+  insuranceProvider String?
+  insurancePolicyNo String?
+  insuranceExpires  DateTime?
+  createdAt         DateTime  @default(now())
+
+  customer     Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  complaints   Complaint[]
+  appointments Appointment[]
+  history      RepairHistory[]
+  documents    VehicleDocument[]
+  reminders    ServiceReminder[]
+
+  @@index([customerId])
+}
+
+// ───────────── Shop floor resources ─────────────
+model Technician {
+  id              String           @id @default(uuid())
+  dealershipId    String
+  userId          String?          @unique // the login account, once the technician accepts an invitation
+  name            String
+  skills          String[]
+  status          TechnicianStatus @default(ON_SHIFT)
+  shiftStartMin   Int              @default(540) // minutes from midnight (09:00)
+  shiftEndMin     Int              @default(1080) // 18:00
+  utilization     Float            @default(0.76)
+  languages       String[]         @default([]) // languages the technician can speak with customers
+  specializations String[]         @default([]) // free-text expertise, for example "hybrid battery systems"
+  certifications  Json             @default("[]") // [{ name, issuer, year }]
+  experienceYears Int              @default(0)
+  bio             String?
+  photoKey        String? // file in storage; the browser only ever gets a link
+  leaveFrom       DateTime?        @db.Date // first and last day of leave; jobs on these days are moved to someone else
+  leaveUntil      DateTime?        @db.Date
+
+  dealership   Dealership           @relation(fields: [dealershipId], references: [id])
+  user         User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  assignments  ScheduleAssignment[]
+  ratings      TechnicianRating[]
+
+  @@index([dealershipId])
+}
+
+/// One-time email verification codes. Only a hash of the code is stored.
+model EmailCode {
+  id         String    @id @default(uuid())
+  userId     String
+  purpose    String    @default("VERIFY_EMAIL") // VERIFY_EMAIL | RESET_PASSWORD
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Technician invitation. The link carries a random token; only its hash is stored.
+model Invitation {
+  id          String    @id @default(uuid())
+  userId      String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ServiceBay {
+  id           String    @id @default(uuid())
+  dealershipId String
+  code         String
+  kind         String // GENERAL | ALIGNMENT | ELECTRICAL | BRAKES
+  status       BayStatus @default(FREE)
+  maintenanceFrom  DateTime? @db.Date // first and last day out of service; jobs on these days are moved
+  maintenanceUntil DateTime? @db.Date
+
+  dealership   Dealership           @relation(fields: [dealershipId], references: [id])
+  appointments Appointment[]
+  assignments  ScheduleAssignment[]
+
+  @@unique([dealershipId, code])
+}
+
+// ───────────── Parts & inventory ─────────────
+model Supplier {
+  id          String         @id @default(uuid())
+  name        String
+  city        String
+  kind        PartSourceKind @default(VENDOR)
+  leadTimeHrs Int
+  reliability Float          @default(0.9)
+
+  orders SupplierOrder[]
+}
+
+model Part {
+  id               String   @id @default(uuid())
+  sku              String   @unique
+  name             String
+  category         String
+  unitPriceInr     Int
+  safetyCritical   Boolean  @default(false)
+  compatibleModels String[]
+
+  inventory      InventoryItem[]
+  warehouseStock WarehouseStock[]
+  reservations   PartReservation[]
+  orders         SupplierOrder[]
+  diagnosisParts DiagnosisPart[]
+  warehouseOrders WarehouseOrder[]
+}
+
+model InventoryItem {
+  id           String @id @default(uuid())
+  dealershipId String
+  partId       String
+  quantity     Int
+  reorderLevel Int    @default(3)
+
+  dealership Dealership @relation(fields: [dealershipId], references: [id])
+  part       Part       @relation(fields: [partId], references: [id])
+
+  @@unique([dealershipId, partId])
+}
+
+model SupplierOrder {
+  id                 String    @id @default(uuid())
+  supplierId         String
+  partId             String
+  appointmentId      String?
+  quantity           Int
+  promisedAt         DateTime
+  originalPromisedAt DateTime?
+  status             String    @default("PLACED") // PLACED | DELAYED | RECEIVED | REROUTED
+
+  supplier    Supplier     @relation(fields: [supplierId], references: [id])
+  part        Part         @relation(fields: [partId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+}
+
+// ───────────── Customer intake & diagnosis ─────────────
+model Complaint {
+  id         String   @id @default(uuid())
+  customerId String
+  vehicleId  String
+  text       String
+  language   String   @default("en")
+  audioUrl   String?
+  transcript String?
+  answerCount Int     @default(0)
+  context    Json? // structured facts gathered by the interview: symptom, onset, frequency, conditions ...
+  state      ComplaintState @default(ASKING)
+  category   String? // FAULT | ACCIDENT | ROUTINE | NOT_CAR
+  audioStorageKey String?
+  createdAt  DateTime @default(now())
+
+  customer  Customer         @relation(fields: [customerId], references: [id])
+  vehicle   Vehicle          @relation(fields: [vehicleId], references: [id])
+  images    ComplaintImage[]
+  messages  ComplaintMessage[]
+  diagnosis Diagnosis?
+}
+
+/// One turn of the chat about a complaint, in order of `seq`.
+model ComplaintMessage {
+  id              String        @id @default(uuid())
+  complaintId     String
+  seq             Int
+  sender          MessageSender
+  kind            MessageKind   @default(TEXT)
+  text            String
+  audioStorageKey String?
+  createdAt       DateTime      @default(now())
+
+  complaint Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  images    ComplaintImage[]
+
+  @@unique([complaintId, seq])
+}
+
+model ComplaintImage {
+  id            String  @id @default(uuid())
+  complaintId   String
+  url           String
+  visionSummary String?
+  storageKey    String? // where the file is in object storage; empty for files saved before this column
+  messageId     String?
+  createdAt     DateTime @default(now())
+
+  complaint Complaint         @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  message   ComplaintMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  customerId String
+  url        String
+  kind       String   @default("SERVICE_DOCUMENT")
+  ocrText    String?
+  storageKey String?
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+}
+
+model Diagnosis {
+  id                  String   @id @default(uuid())
+  complaintId         String   @unique
+  fault               String
+  severity            String // LOW | MEDIUM | HIGH
+  confidence          Float
+  confidenceBreakdown Json
+  estimatedMinutes    Int
+  estimatedCostInr    Int
+  followUpQuestion    String?
+  safetyWarning       String?
+  alternatives        Json?
+  requiresApproval    Boolean  @default(false)
+  explanation         String
+  createdAt           DateTime @default(now())
+
+  complaint   Complaint       @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  parts       DiagnosisPart[]
+  appointment Appointment?
+}
+
+model DiagnosisPart {
+  id          String @id @default(uuid())
+  diagnosisId String
+  partId      String
+  quantity    Int    @default(1)
+  fitScore    Float  @default(0.9)
+
+  diagnosis Diagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  part      Part      @relation(fields: [partId], references: [id])
+}
+
+// ───────────── Appointments & repairs ─────────────
+model Appointment {
+  id             String            @id @default(uuid())
+  dealershipId   String
+  customerId     String
+  vehicleId      String
+  diagnosisId    String?           @unique
+  technicianId   String?
+  bayId          String?
+  source         AppointmentSource @default(ONLINE)
+  status         AppointmentStatus @default(PENDING)
+  serviceType    String
+  slotStart      DateTime
+  slotEnd        DateTime
+  eta            DateTime?
+  etaExplanation Json?
+  partsReadyAt   DateTime?
+  customerNote   String?
+  createdAt      DateTime          @default(now())
+  // Technician review. Null for visits booked before it existed.
+  workState      String? // AWAITING_REVIEW | AWAITING_CUSTOMER | WAITING_FOR_PARTS | SCHEDULED
+  reviewedById   String?
+  reviewedAt     DateTime?
+  reviewDetail   Json?
+
+  dealership     Dealership           @relation(fields: [dealershipId], references: [id])
+  customer       Customer             @relation(fields: [customerId], references: [id])
+  vehicle        Vehicle              @relation(fields: [vehicleId], references: [id])
+  diagnosis      Diagnosis?           @relation(fields: [diagnosisId], references: [id])
+  technician     Technician?          @relation(fields: [technicianId], references: [id])
+  bay            ServiceBay?          @relation(fields: [bayId], references: [id])
+  repair         Repair?
+  disruptions    Disruption[]
+  approvals      Approval[]
+  supplierOrders SupplierOrder[]
+  invoice        Invoice?
+  assignments    ScheduleAssignment[]
+  partRequests   PartRequest[]
+  warehouseOrders WarehouseOrder[]
+  rating         TechnicianRating?
+  followUp       FollowUp?
+  services       AppointmentService[]
+
+  @@index([slotStart])
+  @@index([customerId])
+  @@index([status])
+}
+
+/// The check-in asked after a finished visit. "No response" is simply a row still ASKED.
+model FollowUp {
+  id            String    @id @default(uuid())
+  appointmentId String    @unique
+  status        String    @default("ASKED") // ASKED | FINE | PROBLEM | BOOKED | CLOSED
+  sentAt        DateTime  @default(now())
+  answeredAt    DateTime?
+  problem       String? // the customer's own words
+  comeback      Boolean   @default(false) // reported while the car was still inside its warranty
+  hint          String? // SAME_PART | CHECK, for the service team only
+  detail        Json? // what the part model answered
+  rebookedId    String? // the re-check appointment
+  closedNote    String?
+  closedAt      DateTime?
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+model Repair {
+  id            String      @id @default(uuid())
+  appointmentId String      @unique
+  stage         RepairStage @default(VEHICLE_RECEIVED)
+  updatedAt     DateTime    @updatedAt
+  predictedFault    String?
+  actualFault       String?
+  predictionCorrect Boolean?
+  outcomeNote       String?
+  outcomeAt         DateTime?
+
+  appointment Appointment   @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  events      RepairEvent[]
+  images      RepairImage[]
+  notes       RepairNote[]
+}
+
+model RepairEvent {
+  id        String      @id @default(uuid())
+  repairId  String
+  stage     RepairStage
+  note      String
+  createdAt DateTime    @default(now())
+
+  repair Repair @relation(fields: [repairId], references: [id], onDelete: Cascade)
+}
+
+model RepairImage {
+  id        String   @id @default(uuid())
+  repairId  String
+  url       String
+  kind      String   @default("PHOTO") // PHOTO | VIDEO
+  caption   String?
+  storageKey String?
+  createdAt DateTime @default(now())
+
+  repair Repair @relation(fields: [repairId], references: [id], onDelete: Cascade)
+}
+
+// Past completed repairs; also the retrieval corpus for confidence scoring.
+model RepairHistory {
+  id          String   @id @default(uuid())
+  vehicleId   String
+  fault       String
+  summary     String
+  costInr     Int
+  performedAt DateTime
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@index([fault])
+}
+
+model Invoice {
+  id            String   @id @default(uuid())
+  appointmentId String   @unique
+  lines         Json
+  totalInr      Int
+  issuedAt      DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+}
+
+// ───────────── Planning & disruption ─────────────
+model Schedule {
+  id        String   @id @default(uuid())
+  version   Int
+  reason    String
+  objective Float?
+  createdAt DateTime @default(now())
+
+  assignments ScheduleAssignment[]
+}
+
+model ScheduleAssignment {
+  id            String   @id @default(uuid())
+  scheduleId    String
+  appointmentId String
+  technicianId  String
+  bayId         String
+  startAt       DateTime
+  endAt         DateTime
+
+  schedule    Schedule    @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  technician  Technician  @relation(fields: [technicianId], references: [id])
+  bay         ServiceBay  @relation(fields: [bayId], references: [id])
+}
+
+model Disruption {
+  id            String         @id @default(uuid())
+  appointmentId String
+  type          DisruptionType
+  payload       Json
+  status        String         @default("OPEN") // OPEN | AWAITING_APPROVAL | RESOLVED
+  createdAt     DateTime       @default(now())
+  resolvedAt    DateTime?
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  approvals   Approval[]
+  runs        AgentRun[]
+}
+
+model Approval {
+  id            String         @id @default(uuid())
+  kind          ApprovalKind
+  status        ApprovalStatus @default(PENDING)
+  appointmentId String?
+  disruptionId  String?
+  title         String
+  payload       Json
+  confidence    Float?
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime       @default(now())
+
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+  disruption  Disruption?  @relation(fields: [disruptionId], references: [id])
+  decidedBy   User?        @relation("ApprovalDecider", fields: [decidedById], references: [id])
+}
+
+// ───────────── Communication ─────────────
+model Notification {
+  id        String              @id @default(uuid())
+  userId    String
+  channel   NotificationChannel @default(IN_APP)
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model EmailLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  toAddress String
+  subject   String
+  body      String
+  status    String // SENT | FAILED | SKIPPED
+  error     String?
+  createdAt DateTime @default(now())
+}
+
+// ───────────── AI observability & analytics ─────────────
+model AgentRun {
+  id            String         @id @default(uuid())
+  trigger       String // COMPLAINT | DISRUPTION
+  status        AgentRunStatus @default(RUNNING)
+  disruptionId  String?
+  appointmentId String?
+  complaintId   String?
+  startedAt     DateTime       @default(now())
+  endedAt       DateTime?
+  durationMs    Int?
+
+  disruption Disruption? @relation(fields: [disruptionId], references: [id])
+  logs       AgentLog[]
+}
+
+model AgentLog {
+  id         String   @id @default(uuid())
+  runId      String
+  agent      String
+  step       String
+  input      Json?
+  output     Json?
+  durationMs Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+}
+
+model AnalyticsDaily {
+  id               String   @id @default(uuid())
+  dealershipId     String
+  date             DateTime
+  appointments     Int
+  avgSchedulingMin Float
+  idleBayHours     Float
+  technicianUtil   Float
+  statusCalls      Int
+  partsSearchMin   Float
+  manualSteps      Float
+  replansAuto      Int      @default(0)
+
+  dealership Dealership @relation(fields: [dealershipId], references: [id])
+
+  @@unique([dealershipId, date])
+}
+
+// ───────────── Website and service content (managed by admins, shown to everyone) ─────────────
+/// A service customers can book. Prices, times and wording come from here, never from code.
+/// `translations` holds {"hi": {"name": "...", "description": "..."}, ...}; English lives in the columns.
+model ServiceType {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  name           String
+  description    String
+  category       String
+  fault          String // the diagnosis name this service fixes (links diagnosis to a bookable service)
+  skill          String // technician skill required
+  bayKind        String
+  partCode       String?
+  severity       String   @default("LOW")
+  durationMin    Int
+  laborInr       Int
+  priceFromInr   Int // headline price shown to customers (labour + typical parts); admins edit it under Pricing
+  safetyCritical Boolean  @default(false)
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  translations   Json     @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  maintenanceRules MaintenanceRule[]
+  appointmentLines AppointmentService[]
+}
+
+/// One service in a visit. The main one comes from the problem or the customer's first pick; more can be added
+/// when booking (suggested or chosen) or by the technician during the visit, which the customer must accept.
+/// Name, minutes and price are copied when added, so a later price change does not change a booked visit.
+model AppointmentService {
+  id            String    @id @default(uuid())
+  appointmentId String
+  serviceTypeId String?
+  name          String
+  durationMin   Int
+  priceInr      Int
+  origin        String // MAIN | RECOMMENDED | CUSTOMER_ADDED | TECHNICIAN_ADDED
+  reason        String? // the technician's words, for TECHNICIAN_ADDED
+  approval      String? // null = part of the booking; PENDING | APPROVED | DECLINED for a technician's addition
+  addedById     String?
+  answeredAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  appointment Appointment  @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  serviceType ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+
+  @@index([appointmentId])
+}
+
+// ───────────── Service reminders ─────────────
+enum ReminderTrigger {
+  INTERVAL // every so many km or months
+  WARRANTY_END // a check before the warranty runs out
+}
+
+enum ReminderStatus {
+  DUE // found, not sent yet
+  SENT
+  BOOKED
+  DISMISSED // the customer said it is already done
+  DONE_ELSEWHERE // an uploaded invoice shows it was done at another garage
+}
+
+/// When a service falls due. Content: kept across reseeds, like ServiceType.
+model MaintenanceRule {
+  id            String          @id @default(uuid())
+  serviceTypeId String
+  trigger       ReminderTrigger @default(INTERVAL)
+  everyKm       Int?
+  everyMonths   Int?
+  fuelTypes     String[] // empty means every fuel
+  leadDays      Int             @default(14) // remind this many days before it falls due
+  active        Boolean         @default(true)
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  serviceType ServiceType       @relation(fields: [serviceTypeId], references: [id], onDelete: Cascade)
+  reminders   ServiceReminder[]
+
+  @@unique([serviceTypeId, trigger])
+}
+
+/// One due service for one car. At most one open (DUE or SENT) per car and rule.
+model ServiceReminder {
+  id            String         @id @default(uuid())
+  vehicleId     String
+  ruleId        String
+  status        ReminderStatus @default(DUE)
+  dueDate       DateTime
+  dueKm         Int?
+  reason        Json // { kind: TIME | KM | WARRANTY, months?, km?, date? }: the screen words it in the customer's language
+  valueInr      Int
+  message       String? // what was sent
+  evidence      String? // the invoice words, when done elsewhere
+  sentAt        DateTime?
+  sendCount     Int            @default(0)
+  appointmentId String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  vehicle Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  rule    MaintenanceRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@index([status])
+}
+
+model Faq {
+  id           String   @id @default(uuid())
+  question     String
+  answer       String
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  translations Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Testimonial {
+  id           String   @id @default(uuid())
+  quote        String
+  authorName   String
+  authorRole   String
+  rating       Int      @default(5)
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  translations Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// A file in a vehicle's document library. The file lives in object storage; only its location and details are kept here.
+model VehicleDocument {
+  id           String              @id @default(uuid())
+  vehicleId    String
+  customerId   String
+  type         VehicleDocumentType
+  title        String
+  storageKey   String // where the file is in storage (used to delete it and to make download links)
+  mimeType     String
+  sizeBytes    Int
+  source       DocumentSource      @default(UPLOAD)
+  ocrText      String? // text read from the file, so the assistant can search it
+  details      Json? // what the check found: kind, details read from the paper, and which checks against the car passed
+  uploadedById String?
+  createdAt    DateTime            @default(now())
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@index([customerId])
+}
+
+// ───────────── Technician work ─────────────
+/// A skill technicians can hold. Managed by admins; `translations` holds {"hi": {"name": "..."}}.
+model Skill {
+  id           String  @id @default(uuid())
+  code         String  @unique
+  name         String
+  active       Boolean @default(true)
+  sortOrder    Int     @default(0)
+  translations Json    @default("{}")
+}
+
+/// A technician's note on a repair. `visibleToCustomer` notes appear on the customer's tracking page.
+model RepairNote {
+  id                String   @id @default(uuid())
+  repairId          String
+  authorId          String
+  text              String
+  visibleToCustomer Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  repair Repair @relation(fields: [repairId], references: [id], onDelete: Cascade)
+
+  @@index([repairId])
+}
+
+/// Extra parts a technician found they need while working on a job.
+model PartRequest {
+  id            String            @id @default(uuid())
+  appointmentId String
+  requestedById String
+  partName      String
+  quantity      Int               @default(1)
+  reason        String
+  status        PartRequestStatus @default(REQUESTED)
+  createdAt     DateTime          @default(now())
+  // Extra parts found during a repair. Null approval = part of the booked work, nothing to ask.
+  approval      String? // PENDING | APPROVED | DECLINED | DROPPED
+  unitPriceInr  Int? // list price when the customer was asked
+  answeredAt    DateTime?
+  voiceKey      String? // the technician's spoken explanation, in object storage
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  reservation PartReservation?
+
+  @@index([appointmentId])
+}
+
+/// A parts warehouse that can supply the service centre. Travel time is worked out from its position.
+model Warehouse {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  city          String
+  latitude      Float
+  longitude     Float
+  dispatchHours Int      @default(4) // time to pick and load before the part leaves
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  stock        WarehouseStock[]
+  reservations PartReservation[]
+  warehouseOrders WarehouseOrder[]
+}
+
+model WarehouseStock {
+  id          String @id @default(uuid())
+  warehouseId String
+  partId      String
+  quantity    Int
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  part      Part      @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, partId])
+}
+
+/// Stock set aside for a technician's part request. warehouseId empty = taken from the service centre's own shelf.
+model PartReservation {
+  id            String    @id @default(uuid())
+  partRequestId String    @unique
+  partId        String
+  warehouseId   String?
+  dealershipId  String
+  quantity      Int
+  distanceKm    Float?
+  driveMinutes  Int?
+  estimated     Boolean   @default(false) // true when the map service was not available and distance was approximated
+  expectedAt    DateTime
+  releasedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  partRequest PartRequest @relation(fields: [partRequestId], references: [id], onDelete: Cascade)
+  part        Part        @relation(fields: [partId], references: [id], onDelete: Cascade)
+  warehouse   Warehouse?  @relation(fields: [warehouseId], references: [id])
+}
+
+enum WarehouseOrderStatus {
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+/// Parts the admin ordered from a warehouse, for our own shelf or for a job that is waiting.
+model WarehouseOrder {
+  id            String               @id @default(uuid())
+  warehouseId   String
+  partId        String
+  dealershipId  String
+  appointmentId String?
+  quantity      Int
+  status        WarehouseOrderStatus @default(ORDERED)
+  expectedAt    DateTime
+  orderedById   String
+  receivedById  String?
+  receivedAt    DateTime?
+  createdAt     DateTime             @default(now())
+
+  warehouse   Warehouse    @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  part        Part         @relation(fields: [partId], references: [id], onDelete: Cascade)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([warehouseId, status])
+  @@index([appointmentId])
+}
+
+/// What a customer thought of the technician after a finished visit.
+model TechnicianRating {
+  id            String   @id @default(uuid())
+  appointmentId String   @unique
+  technicianId  String
+  customerId    String
+  stars         Int // 1 to 5
+  comment       String?
+  sample        Boolean  @default(false) // demo data, not left by a real visit
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  technician  Technician  @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([technicianId])
+}

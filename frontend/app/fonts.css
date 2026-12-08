@@ -1,0 +1,50 @@
+/*
+ * Fonts are bundled with the app (not fetched from Google at build time), so builds do not depend on an outside service.
+ * Browsers download a script's file only when a page shows that script.
+ */
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans-devanagari/devanagari-400.css";
+@import "@fontsource/ibm-plex-sans-devanagari/devanagari-500.css";
+@import "@fontsource/ibm-plex-sans-devanagari/devanagari-600.css";
+@import "@fontsource/noto-sans-bengali/bengali-400.css";
+@import "@fontsource/noto-sans-bengali/bengali-500.css";
+@import "@fontsource/noto-sans-bengali/bengali-600.css";
+@import "@fontsource/noto-sans-gujarati/gujarati-400.css";
+@import "@fontsource/noto-sans-gujarati/gujarati-500.css";
+@import "@fontsource/noto-sans-gujarati/gujarati-600.css";
+@import "@fontsource/noto-sans-kannada/kannada-400.css";
+@import "@fontsource/noto-sans-kannada/kannada-500.css";
+@import "@fontsource/noto-sans-kannada/kannada-600.css";
+@import "@fontsource/noto-sans-malayalam/malayalam-400.css";
+@import "@fontsource/noto-sans-malayalam/malayalam-500.css";
+@import "@fontsource/noto-sans-malayalam/malayalam-600.css";
+@import "@fontsource/noto-sans-oriya/oriya-400.css";
+@import "@fontsource/noto-sans-oriya/oriya-500.css";
+@import "@fontsource/noto-sans-oriya/oriya-600.css";
+@import "@fontsource/noto-sans-gurmukhi/gurmukhi-400.css";
+@import "@fontsource/noto-sans-gurmukhi/gurmukhi-500.css";
+@import "@fontsource/noto-sans-gurmukhi/gurmukhi-600.css";
+@import "@fontsource/noto-sans-tamil/tamil-400.css";
+@import "@fontsource/noto-sans-tamil/tamil-500.css";
+@import "@fontsource/noto-sans-tamil/tamil-600.css";
+@import "@fontsource/noto-sans-telugu/telugu-400.css";
+@import "@fontsource/noto-sans-telugu/telugu-500.css";
+@import "@fontsource/noto-sans-telugu/telugu-600.css";
+
+/* Set on <body> so the Tailwind theme in globals.css can refer to them. */
+body {
+  --font-display: "Archivo Variable";
+  --font-body: "IBM Plex Sans";
+  --font-body-deva: "IBM Plex Sans Devanagari";
+  --font-bn: "Noto Sans Bengali";
+  --font-gu: "Noto Sans Gujarati";
+  --font-kn: "Noto Sans Kannada";
+  --font-ml: "Noto Sans Malayalam";
+  --font-or: "Noto Sans Oriya";
+  --font-pa: "Noto Sans Gurmukhi";
+  --font-ta: "Noto Sans Tamil";
+  --font-te: "Noto Sans Telugu";
+}

@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+pydantic-settings>=2.4
+python-multipart>=0.0.9
+httpx>=0.27
+ortools>=9.10
+langgraph>=0.2
+numpy>=1.26
+sarvamai>=0.1.50
+# Pulled in by other packages. 1.46.0 breaks every FastAPI request (get_logger signature).
+opentelemetry-api<1.46

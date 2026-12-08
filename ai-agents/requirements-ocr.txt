@@ -1,0 +1,3 @@
+# Optional: heavy (~1 GB). Install only where Docker/host RAM allows, then set OCR_ENGINE=paddle.
+paddlepaddle>=3.0
+paddleocr>=3.0

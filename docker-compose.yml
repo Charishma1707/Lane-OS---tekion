@@ -1,0 +1,42 @@
+# Local full stack: AI service + backend + frontend. The database is Supabase (set DATABASE_URL / DIRECT_URL in .env).
+# Run:  docker compose up --build
+services:
+  ai:
+    build: { context: ., dockerfile: docker/ai.Dockerfile }
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-rules}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      OCR_ENGINE: ${OCR_ENGINE:-vision}
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-}
+    ports: ["8000:8000"]
+
+  backend:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    depends_on: { ai: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      DIRECT_URL: ${DIRECT_URL:?set DIRECT_URL in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+      AI_SERVICE_URL: http://ai:8000
+      AI_SERVICE_API_KEY: ${SERVICE_API_KEY:-}
+      SIM_NOW_MINUTE: ${SIM_NOW_MINUTE:-660}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-LaneOS <no-reply@laneos.dev>}
+    volumes: [uploads:/app/backend/uploads]
+    ports: ["4000:4000"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:4000}" }
+    depends_on: { backend: { condition: service_healthy } }
+    ports: ["3000:3000"]
+
+volumes:
+  uploads:

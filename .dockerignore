@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/dist
+**/.venv
+**/__pycache__
+**/.env
+**/.env.local
+**/uploads
+.git
+ai-agents/_legacy_draft
+**/.env.*

@@ -1,0 +1,6 @@
+# Optional extras for production RAG. Install with:  pip install -r requirements-rag.txt
+# Not needed for EMBEDDING_PROVIDER=hash / gemini with RAG_STORE=memory.
+sentence-transformers>=3.0   # BGE-small embeddings (pulls in torch, roughly 200 MB on CPU)
+psycopg[binary]>=3.2         # talks to Postgres (pgvector store)
+pgvector>=0.3                # vector type adapter for psycopg
+redis>=5.0                   # optional shared cache (Upstash)

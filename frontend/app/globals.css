@@ -1,0 +1,822 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * LaneOS design tokens.
+ * Direction: calm and premium, built on one blue family from deep navy to ice. Deep blue is the action colour in
+ * light mode and sky blue in dark mode; orange is kept only for "needs attention". Every token has a light value
+ * (:root) and a dark value (.dark).
+ */
+:root {
+  --radius: 0.875rem;
+
+  /* Brand palette */
+  --navy: #001d39;
+  --deep: #0a4174;
+  --steel: #49769f;
+  --teal: #4e8ea2;
+  --mist: #6ea2b3;
+  --sky: #7bbde8;
+  --ice: #bdd8e9;
+
+  --background: #e8f2fa; /* soft sky, so white cards stand out from the page */
+  --foreground: #001d39;
+  --card: #ffffff;
+  --card-foreground: #001d39;
+  --popover: #ffffff;
+  --popover-foreground: #001d39;
+  --primary: #0a4174;
+  --primary-foreground: #f2f9ff;
+  --secondary: #dcebf6;
+  --secondary-foreground: #001d39;
+  --muted: #deebf6;
+  --muted-foreground: #3b5d7e; /* at least 5.9:1 on the page and 6.6:1 on cards */
+  --accent: #d3e6f4;
+  --accent-foreground: #001d39;
+  --destructive: #c8362d;
+  --border: #c9dceb;
+  --input: #b3d0e4;
+  --ring: #4e8ea2;
+
+  --signal: #f26a1b;
+  --amber: #e9a800;
+  --ok: #178a5f;
+  --ink-soft: #0a4174;
+  --glow: rgba(123, 189, 232, 0.35);
+  --tone-a: #1d5fa8;
+  --tone-b: #0f766e;
+  --tone-c: #3b4f9a;
+  --tone-d: #3f6f96;
+  --band-from: #dcecf8;
+  --band-to: #e6f1fa;
+  --wash-a: rgba(123, 189, 232, 0.6);
+  --wash-b: rgba(15, 118, 110, 0.16);
+  --wash-from: #ddedf9;
+  --wash-to: #e8f2fa;
+
+  --chart-1: #0a4174;
+  --chart-2: #7bbde8;
+  --chart-3: #4e8ea2;
+  --chart-4: #49769f;
+  --chart-5: #001d39;
+
+  --sidebar: #001d39;
+  --sidebar-foreground: #dcebf5;
+  --sidebar-muted: #8db2c9;
+  --sidebar-border: rgba(189, 216, 233, 0.13);
+
+  --shadow-soft: 0 1px 2px rgba(0, 29, 57, 0.05), 0 10px 30px -18px rgba(0, 29, 57, 0.25);
+  --shadow-lift: 0 2px 4px rgba(0, 29, 57, 0.06), 0 22px 44px -20px rgba(10, 65, 116, 0.38);
+}
+
+.dark {
+  --background: #10294a;
+  --foreground: #e8f3fb;
+  --card: #183b63;
+  --card-foreground: #e8f3fb;
+  --popover: #1e4570;
+  --popover-foreground: #e8f3fb;
+  --primary: #7bbde8;
+  --primary-foreground: #001d39;
+  --secondary: #1c416b;
+  --secondary-foreground: #e8f3fb;
+  --muted: #163758;
+  --muted-foreground: #aecbdf;
+  --accent: #24507e;
+  --accent-foreground: #e8f3fb;
+  --destructive: #ef6b61;
+  --border: rgba(189, 216, 233, 0.18);
+  --input: rgba(189, 216, 233, 0.28);
+  --ring: #7bbde8;
+
+  --signal: #ff8a45;
+  --amber: #f5b72b;
+  --ok: #34d399;
+  --ink-soft: #bdd8e9;
+  --glow: rgba(123, 189, 232, 0.18);
+
+  --chart-1: #7bbde8;
+  --chart-2: #4e8ea2;
+  --chart-3: #bdd8e9;
+  --chart-4: #6ea2b3;
+  --chart-5: #49769f;
+
+  --sidebar: #0b2240;
+  --sidebar-foreground: #dcebf5;
+  --sidebar-muted: #9bbdd4;
+  --sidebar-border: rgba(189, 216, 233, 0.1);
+
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -20px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.35), 0 26px 48px -22px rgba(0, 0, 0, 0.85);
+}
+
+/*
+ * Colour combinations chosen from the menu next to the light/dark switch (see lib/palettes.ts). Each one sets every colour
+ * itself, once for light and once for dark.
+ */
+/* Twilight: navy, mauve and periwinkle */
+[data-palette="twilight"] {
+  --navy: #0e1b48;
+  --deep: #2b3d84;
+  --steel: #4b5aa8;
+  --teal: #a06a9a;
+  --mist: #87a7d0;
+  --sky: #c18db4;
+  --ice: #e2cad8;
+  --background: #f3eaf1;
+  --foreground: #0e1b48;
+  --card: #ffffff;
+  --card-foreground: #0e1b48;
+  --popover: #ffffff;
+  --popover-foreground: #0e1b48;
+  --primary: #2b3d84;
+  --primary-foreground: #f7eef4;
+  --secondary: #e8d6e2;
+  --secondary-foreground: #0e1b48;
+  --muted: #eddde8;
+  --muted-foreground: #56466e;
+  --accent: #dfc4d6;
+  --accent-foreground: #0e1b48;
+  --border: #dcc4d4;
+  --input: #c9a8bf;
+  --ring: #87a7d0;
+  --ink-soft: #2b3d84;
+  --glow: rgba(193, 141, 180, 0.35);
+  --chart-1: #2b3d84;
+  --chart-2: #87a7d0;
+  --chart-3: #c18db4;
+  --chart-4: #27425d;
+  --chart-5: #0e1b48;
+  --sidebar: #0e1b48;
+  --sidebar-foreground: #efe1ea;
+  --sidebar-muted: #b7a9cf;
+  --sidebar-border: rgba(226, 202, 216, 0.15);
+  --tone-a: #2b4f8f;
+  --tone-b: #8b3f7a;
+  --tone-c: #27425d;
+  --tone-d: #4b5aa8;
+  --band-from: #ebdce6;
+  --band-to: #f3eaf1;
+  --wash-a: rgba(193, 141, 180, 0.5);
+  --wash-b: rgba(135, 167, 208, 0.3);
+  --wash-from: #ecdde8;
+  --wash-to: #f3eaf1;
+}
+[data-palette="twilight"].dark {
+  --background: #131c46;
+  --foreground: #f1e6ee;
+  --card: #1d2860;
+  --card-foreground: #f1e6ee;
+  --popover: #26336f;
+  --popover-foreground: #f1e6ee;
+  --primary: #d9a9cb;
+  --primary-foreground: #0e1b48;
+  --secondary: #222f68;
+  --secondary-foreground: #f1e6ee;
+  --muted: #1b2658;
+  --muted-foreground: #bdb7da;
+  --accent: #2f3d7c;
+  --accent-foreground: #f1e6ee;
+  --border: rgba(226, 202, 216, 0.18);
+  --input: rgba(226, 202, 216, 0.28);
+  --ring: #87a7d0;
+  --ink-soft: #e2cad8;
+  --glow: rgba(193, 141, 180, 0.2);
+  --chart-1: #d9a9cb;
+  --chart-2: #87a7d0;
+  --chart-3: #e2cad8;
+  --chart-4: #6f86c0;
+  --chart-5: #a98bc0;
+  --sidebar: #0e1740;
+  --sidebar-foreground: #eadfea;
+  --sidebar-muted: #aeaed4;
+  --sidebar-border: rgba(226, 202, 216, 0.12);
+}
+
+/* Coffee: burgundy, wine and cream */
+[data-palette="coffee"] {
+  --navy: #3a1218;
+  --deep: #6d2932;
+  --steel: #8a4a3f;
+  --teal: #a8794a;
+  --mist: #c7b7a3;
+  --sky: #d9b99a;
+  --ice: #e8d8c4;
+  --background: #f1e7da;
+  --foreground: #3a1218;
+  --card: #fffaf3;
+  --card-foreground: #3a1218;
+  --popover: #fffaf3;
+  --popover-foreground: #3a1218;
+  --primary: #6d2932;
+  --primary-foreground: #fbf3ea;
+  --secondary: #e8d8c4;
+  --secondary-foreground: #3a1218;
+  --muted: #ece0cf;
+  --muted-foreground: #6a4a40;
+  --accent: #dfcdb6;
+  --accent-foreground: #3a1218;
+  --border: #d9c8b2;
+  --input: #c7b7a3;
+  --ring: #8a3c46;
+  --ink-soft: #6d2932;
+  --glow: rgba(109, 41, 50, 0.18);
+  --chart-1: #6d2932;
+  --chart-2: #c7b7a3;
+  --chart-3: #8a3c46;
+  --chart-4: #a07a4a;
+  --chart-5: #561c24;
+  --sidebar: #561c24;
+  --sidebar-foreground: #f3e6d8;
+  --sidebar-muted: #cdb8a5;
+  --sidebar-border: rgba(232, 216, 196, 0.15);
+  --tone-a: #6d2932;
+  --tone-b: #7a4a2a;
+  --tone-c: #561c24;
+  --tone-d: #6b5a3f;
+  --band-from: #e8dac7;
+  --band-to: #f1e7da;
+  --wash-a: rgba(199, 183, 163, 0.7);
+  --wash-b: rgba(109, 41, 50, 0.14);
+  --wash-from: #ebdfcd;
+  --wash-to: #f1e7da;
+}
+[data-palette="coffee"].dark {
+  --background: #2b0f14;
+  --foreground: #f3e6d8;
+  --card: #3d171e;
+  --card-foreground: #f3e6d8;
+  --popover: #4a1d26;
+  --popover-foreground: #f3e6d8;
+  --primary: #e8d0b0;
+  --primary-foreground: #3a1218;
+  --secondary: #4a1d26;
+  --secondary-foreground: #f3e6d8;
+  --muted: #381419;
+  --muted-foreground: #d3bfae;
+  --accent: #5a2530;
+  --accent-foreground: #f3e6d8;
+  --border: rgba(232, 216, 196, 0.18);
+  --input: rgba(232, 216, 196, 0.28);
+  --ring: #c7b7a3;
+  --ink-soft: #e8d8c4;
+  --glow: rgba(199, 183, 163, 0.18);
+  --chart-1: #e8d0b0;
+  --chart-2: #c7b7a3;
+  --chart-3: #c26a76;
+  --chart-4: #a07a4a;
+  --chart-5: #8a3c46;
+  --sidebar: #230b10;
+  --sidebar-foreground: #f3e6d8;
+  --sidebar-muted: #c4ad9a;
+  --sidebar-border: rgba(232, 216, 196, 0.1);
+}
+
+/* Forest: deep green, sage and pale leaf */
+[data-palette="forest"] {
+  --navy: #0f2a1d;
+  --deep: #375534;
+  --steel: #4f7a55;
+  --teal: #6b9071;
+  --mist: #8fae92;
+  --sky: #aec3b0;
+  --ice: #e3eed4;
+  --background: #e6efd9;
+  --foreground: #0f2a1d;
+  --card: #fafdf5;
+  --card-foreground: #0f2a1d;
+  --popover: #fafdf5;
+  --popover-foreground: #0f2a1d;
+  --primary: #375534;
+  --primary-foreground: #f2f8e9;
+  --secondary: #d7e5cc;
+  --secondary-foreground: #0f2a1d;
+  --muted: #dce8d0;
+  --muted-foreground: #3e5a47;
+  --accent: #cddfc8;
+  --accent-foreground: #0f2a1d;
+  --border: #c3d6bf;
+  --input: #aec3b0;
+  --ring: #6b9071;
+  --ink-soft: #375534;
+  --glow: rgba(107, 144, 113, 0.3);
+  --chart-1: #375534;
+  --chart-2: #6b9071;
+  --chart-3: #aec3b0;
+  --chart-4: #55702f;
+  --chart-5: #0f2a1d;
+  --sidebar: #0f2a1d;
+  --sidebar-foreground: #e3eed4;
+  --sidebar-muted: #9db8a1;
+  --sidebar-border: rgba(174, 195, 176, 0.15);
+  --tone-a: #375534;
+  --tone-b: #1f6b57;
+  --tone-c: #55702f;
+  --tone-d: #3b6a58;
+  --band-from: #d8e7cc;
+  --band-to: #e6efd9;
+  --wash-a: rgba(107, 144, 113, 0.45);
+  --wash-b: rgba(174, 195, 176, 0.5);
+  --wash-from: #dbe9ce;
+  --wash-to: #e6efd9;
+}
+[data-palette="forest"].dark {
+  --background: #153625;
+  --foreground: #e9f2dc;
+  --card: #1d4430;
+  --card-foreground: #e9f2dc;
+  --popover: #25533b;
+  --popover-foreground: #e9f2dc;
+  --primary: #b9d1b4;
+  --primary-foreground: #0f2a1d;
+  --secondary: #1f4a34;
+  --secondary-foreground: #e9f2dc;
+  --muted: #19402c;
+  --muted-foreground: #adc7b1;
+  --accent: #265239;
+  --accent-foreground: #e9f2dc;
+  --border: rgba(227, 238, 212, 0.18);
+  --input: rgba(227, 238, 212, 0.28);
+  --ring: #6b9071;
+  --ink-soft: #aec3b0;
+  --glow: rgba(107, 144, 113, 0.22);
+  --chart-1: #b9d1b4;
+  --chart-2: #6b9071;
+  --chart-3: #e3eed4;
+  --chart-4: #8fb36a;
+  --chart-5: #4f8a6a;
+  --sidebar: #0c2217;
+  --sidebar-foreground: #e3eed4;
+  --sidebar-muted: #98b39d;
+  --sidebar-border: rgba(174, 195, 176, 0.12);
+}
+
+/* Sunset: wine, red, pink and sky blue */
+[data-palette="sunset"] {
+  --navy: #45141b;
+  --deep: #a42527;
+  --steel: #b8434f;
+  --teal: #5196ce;
+  --mist: #f3a0aa;
+  --sky: #fe8492;
+  --ice: #fec8d0;
+  --background: #f9e9ec;
+  --foreground: #45141b;
+  --card: #fffafb;
+  --card-foreground: #45141b;
+  --popover: #fffafb;
+  --popover-foreground: #45141b;
+  --primary: #a42527;
+  --primary-foreground: #fff5f5;
+  --secondary: #f6d9de;
+  --secondary-foreground: #45141b;
+  --muted: #f7dfe3;
+  --muted-foreground: #7a4350;
+  --accent: #f2cbd3;
+  --accent-foreground: #45141b;
+  --border: #ecc8cf;
+  --input: #e1aeb9;
+  --ring: #5196ce;
+  --ink-soft: #a42527;
+  --glow: rgba(254, 132, 146, 0.35);
+  --chart-1: #a42527;
+  --chart-2: #5196ce;
+  --chart-3: #fe8492;
+  --chart-4: #45141b;
+  --chart-5: #3b6a9a;
+  --sidebar: #45141b;
+  --sidebar-foreground: #fbe6ea;
+  --sidebar-muted: #d9a9b2;
+  --sidebar-border: rgba(254, 200, 208, 0.15);
+  --tone-a: #2f6fa8;
+  --tone-b: #a42527;
+  --tone-c: #8a3350;
+  --tone-d: #3b5f8f;
+  --band-from: #f6dce1;
+  --band-to: #f9e9ec;
+  --wash-a: rgba(254, 132, 146, 0.5);
+  --wash-b: rgba(81, 150, 206, 0.22);
+  --wash-from: #f8e0e5;
+  --wash-to: #f9e9ec;
+}
+[data-palette="sunset"].dark {
+  --background: #2a0f16;
+  --foreground: #fbe9ec;
+  --card: #3d1721;
+  --card-foreground: #fbe9ec;
+  --popover: #4b1e2a;
+  --popover-foreground: #fbe9ec;
+  --primary: #fe8492;
+  --primary-foreground: #45141b;
+  --secondary: #4a1e2a;
+  --secondary-foreground: #fbe9ec;
+  --muted: #35131c;
+  --muted-foreground: #e3b3bb;
+  --accent: #5a2634;
+  --accent-foreground: #fbe9ec;
+  --border: rgba(254, 200, 208, 0.18);
+  --input: rgba(254, 200, 208, 0.28);
+  --ring: #5196ce;
+  --ink-soft: #fec8d0;
+  --glow: rgba(254, 132, 146, 0.2);
+  --chart-1: #fe8492;
+  --chart-2: #5196ce;
+  --chart-3: #fec8d0;
+  --chart-4: #c85058;
+  --chart-5: #7fb3df;
+  --sidebar: #200a10;
+  --sidebar-foreground: #fbe6ea;
+  --sidebar-muted: #d3a0aa;
+  --sidebar-border: rgba(254, 200, 208, 0.1);
+}
+
+/* Ocean: midnight blue to ice */
+[data-palette="ocean"] {
+  --navy: #021024;
+  --deep: #052659;
+  --steel: #3d6aa5;
+  --teal: #5483b3;
+  --mist: #7da0ca;
+  --sky: #8fc4ee;
+  --ice: #c1e8ff;
+  --background: #e3f1fb;
+  --foreground: #021024;
+  --card: #ffffff;
+  --card-foreground: #021024;
+  --popover: #ffffff;
+  --popover-foreground: #021024;
+  --primary: #052659;
+  --primary-foreground: #eef8ff;
+  --secondary: #d3e8f7;
+  --secondary-foreground: #021024;
+  --muted: #d9ebf8;
+  --muted-foreground: #36587e;
+  --accent: #c6e0f3;
+  --accent-foreground: #021024;
+  --border: #bcd8ec;
+  --input: #a5c8e3;
+  --ring: #5483b3;
+  --ink-soft: #052659;
+  --glow: rgba(125, 160, 202, 0.35);
+  --chart-1: #052659;
+  --chart-2: #5483b3;
+  --chart-3: #7da0ca;
+  --chart-4: #c1e8ff;
+  --chart-5: #021024;
+  --sidebar: #021024;
+  --sidebar-foreground: #d6ecfb;
+  --sidebar-muted: #8fb0d0;
+  --sidebar-border: rgba(193, 232, 255, 0.13);
+  --tone-a: #0b3a80;
+  --tone-b: #2a6595;
+  --tone-c: #1f5a7a;
+  --tone-d: #3b6fa0;
+  --band-from: #d5e9f8;
+  --band-to: #e3f1fb;
+  --wash-a: rgba(125, 160, 202, 0.55);
+  --wash-b: rgba(84, 131, 179, 0.2);
+  --wash-from: #d8ebf9;
+  --wash-to: #e3f1fb;
+}
+[data-palette="ocean"].dark {
+  --background: #0b2548;
+  --foreground: #e6f4ff;
+  --card: #123564;
+  --card-foreground: #e6f4ff;
+  --popover: #1a4276;
+  --popover-foreground: #e6f4ff;
+  --primary: #c1e8ff;
+  --primary-foreground: #021024;
+  --secondary: #164077;
+  --secondary-foreground: #e6f4ff;
+  --muted: #0f2f58;
+  --muted-foreground: #acc9e6;
+  --accent: #1f4d86;
+  --accent-foreground: #e6f4ff;
+  --border: rgba(193, 232, 255, 0.18);
+  --input: rgba(193, 232, 255, 0.28);
+  --ring: #7da0ca;
+  --ink-soft: #c1e8ff;
+  --glow: rgba(125, 160, 202, 0.22);
+  --chart-1: #c1e8ff;
+  --chart-2: #7da0ca;
+  --chart-3: #5483b3;
+  --chart-4: #8fc4ee;
+  --chart-5: #3d6aa5;
+  --sidebar: #051a36;
+  --sidebar-foreground: #d6ecfb;
+  --sidebar-muted: #90b2d2;
+  --sidebar-border: rgba(193, 232, 255, 0.1);
+}
+
+/* Peach: coral, pink and cream */
+[data-palette="peach"] {
+  --navy: #4a2420;
+  --deep: #b0432f;
+  --steel: #a05a4a;
+  --teal: #e0836f;
+  --mist: #f3b5a0;
+  --sky: #fea38e;
+  --ice: #ffe4c9;
+  --background: #fdeee4;
+  --foreground: #4a2420;
+  --card: #fffaf5;
+  --card-foreground: #4a2420;
+  --popover: #fffaf5;
+  --popover-foreground: #4a2420;
+  --primary: #b0432f;
+  --primary-foreground: #fffaf5;
+  --secondary: #fbe0d0;
+  --secondary-foreground: #4a2420;
+  --muted: #fbe5d8;
+  --muted-foreground: #7a4a42;
+  --accent: #f8d2c2;
+  --accent-foreground: #4a2420;
+  --border: #f2d0c0;
+  --input: #e8b8a6;
+  --ring: #fba2a8;
+  --ink-soft: #b0432f;
+  --glow: rgba(254, 163, 142, 0.4);
+  --chart-1: #b0432f;
+  --chart-2: #fea38e;
+  --chart-3: #fba2a8;
+  --chart-4: #f3b5a0;
+  --chart-5: #4a2420;
+  --sidebar: #4a2420;
+  --sidebar-foreground: #ffe8d9;
+  --sidebar-muted: #e3b9a8;
+  --sidebar-border: rgba(255, 228, 201, 0.15);
+  --tone-a: #b0432f;
+  --tone-b: #b0485a;
+  --tone-c: #8a5a3a;
+  --tone-d: #a05a4a;
+  --band-from: #fbe3d4;
+  --band-to: #fdeee4;
+  --wash-a: rgba(254, 163, 142, 0.6);
+  --wash-b: rgba(251, 162, 168, 0.3);
+  --wash-from: #fce4d6;
+  --wash-to: #fdeee4;
+}
+[data-palette="peach"].dark {
+  --background: #3a1f22;
+  --foreground: #ffeede;
+  --card: #4c2a2d;
+  --card-foreground: #ffeede;
+  --popover: #5a3336;
+  --popover-foreground: #ffeede;
+  --primary: #fea38e;
+  --primary-foreground: #3a1618;
+  --secondary: #55302f;
+  --secondary-foreground: #ffeede;
+  --muted: #46262a;
+  --muted-foreground: #ebc6bb;
+  --accent: #6a3d3c;
+  --accent-foreground: #ffeede;
+  --border: rgba(255, 228, 201, 0.18);
+  --input: rgba(255, 228, 201, 0.28);
+  --ring: #fba2a8;
+  --ink-soft: #ffd0bf;
+  --glow: rgba(254, 163, 142, 0.22);
+  --chart-1: #fea38e;
+  --chart-2: #fba2a8;
+  --chart-3: #ffe4c9;
+  --chart-4: #f3b5a0;
+  --chart-5: #d9806a;
+  --sidebar: #2e1719;
+  --sidebar-foreground: #ffe8d9;
+  --sidebar-muted: #dbb2a2;
+  --sidebar-border: rgba(255, 228, 201, 0.1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-amber: var(--amber);
+  --color-ok: var(--ok);
+  --color-ink-soft: var(--ink-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --font-sans: var(--font-body), var(--font-body-deva), var(--font-bn), var(--font-gu), var(--font-kn), var(--font-ml), var(--font-or), var(--font-pa), var(--font-ta), var(--font-te), system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-body), sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-size: 16px;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "tnum" 1; /* tabular numerals: times and prices line up in columns */
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display), var(--font-body), sans-serif;
+    font-stretch: 105%;
+    letter-spacing: -0.015em;
+  }
+  html { scroll-behavior: smooth; }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@layer utilities {
+  /* The signature motif: a dashed lane line. It separates lanes of content, nothing else. */
+  .lane-line {
+    background-image: repeating-linear-gradient(90deg, var(--mist) 0 14px, transparent 14px 26px);
+    height: 2px;
+  }
+  .lane-line-vertical {
+    background-image: repeating-linear-gradient(180deg, var(--mist) 0 14px, transparent 14px 26px);
+    width: 2px;
+  }
+  .glass { background: color-mix(in srgb, var(--card) 70%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--border); }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Motion: how things arrive, respond and wait ---------- */
+@theme inline {
+  --color-navy: var(--navy);
+  --color-deep: var(--deep);
+  --color-steel: var(--steel);
+  --color-teal-brand: var(--teal);
+  --color-mist: var(--mist);
+  --color-sky-brand: var(--sky);
+  --color-ice: var(--ice);
+}
+
+/* `translate` and `scale` are used (not `transform`) so these never override a component's own transforms. */
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes slide-in { from { opacity: 0; translate: -22px 0; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes shake { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
+@keyframes pop { from { opacity: 0; scale: 0.8; } }
+
+:root { --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* A page's blocks slide up one after another; content that replaces a skeleton arrives the same way. */
+.page-enter > * { animation: rise 0.45s var(--ease-out-soft) backwards; }
+.page-enter > * > * { animation: rise 0.55s var(--ease-out-soft) backwards; }
+.page-enter > * > :nth-child(2) { animation-delay: 70ms; }
+.page-enter > * > :nth-child(3) { animation-delay: 140ms; }
+.page-enter > * > :nth-child(4) { animation-delay: 210ms; }
+.page-enter > * > :nth-child(5) { animation-delay: 280ms; }
+.page-enter > * > :nth-child(n + 6) { animation-delay: 350ms; }
+.page-enter tbody tr, .page-enter ul.stagger > li { animation: slide-in 0.45s var(--ease-out-soft) backwards; }
+.page-enter tbody tr:nth-child(2), .page-enter ul.stagger > li:nth-child(2) { animation-delay: 50ms; }
+.page-enter tbody tr:nth-child(3), .page-enter ul.stagger > li:nth-child(3) { animation-delay: 100ms; }
+.page-enter tbody tr:nth-child(4), .page-enter ul.stagger > li:nth-child(4) { animation-delay: 150ms; }
+.page-enter tbody tr:nth-child(5), .page-enter ul.stagger > li:nth-child(5) { animation-delay: 200ms; }
+.page-enter tbody tr:nth-child(n + 6), .page-enter ul.stagger > li:nth-child(n + 6) { animation-delay: 250ms; }
+.rise { animation: rise 0.45s var(--ease-out-soft) backwards; }
+.pop { animation: pop 0.3s var(--ease-out-soft) backwards; }
+
+@layer base {
+  /* Every press gives a little. */
+  :where(button, [role="button"], a[data-slot="button"]) { transition: scale 0.16s var(--ease-out-soft), background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s, opacity 0.2s; }
+  :where(button, [role="button"], a[data-slot="button"]):active:not(:disabled) { scale: 0.97; }
+  :where(input, textarea, select) { transition: border-color 0.2s, box-shadow 0.25s var(--ease-out-soft); }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible { box-shadow: 0 0 0 4px var(--glow); }
+  :where(tbody tr) { transition: background-color 0.18s; }
+  /* Errors nudge instead of just appearing. */
+  [role="alert"] { animation: shake 0.45s ease-in-out; }
+}
+
+@layer components {
+  /* Cards that can be opened lift towards the pointer. */
+  .lift { transition: translate 0.3s var(--ease-out-soft), box-shadow 0.3s var(--ease-out-soft), border-color 0.3s; box-shadow: var(--shadow-soft); }
+  .lift:hover { translate: 0 -3px; box-shadow: var(--shadow-lift); border-color: var(--input); }
+  :where(section, article, form, dl).bg-card { box-shadow: var(--shadow-soft); }
+  .shimmer { background: linear-gradient(100deg, var(--muted) 35%, var(--accent) 50%, var(--muted) 65%) 0 0 / 200% 100%; animation: shimmer 1.5s linear infinite; }
+}
+
+/* The logo assembles once (the wrench swings in, the screwdriver slides into place), then the wrench turns a notch
+   when pointed at. */
+.logo-wrench { transform-origin: center; transform-box: fill-box; animation: wrench-in 1s var(--ease-out-soft) backwards; transition: rotate 0.6s var(--ease-out-soft); }
+.logo:hover .logo-wrench { rotate: 30deg; }
+.logo-driver { animation: driver-in 0.8s 0.2s var(--ease-out-soft) backwards; }
+@keyframes wrench-in { from { rotate: -120deg; opacity: 0; } }
+@keyframes driver-in { from { translate: -8px -8px; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Voice assistant (orb + screen). Colours are local to .assistant so the rest of the app is untouched ---------- */
+.assistant {
+  --a-bg: linear-gradient(160deg, #f3f8fc 0%, #e4f0f9 55%, #d6e9f5 100%);
+  --a-card: rgba(255, 255, 255, 0.74);
+  --a-border: rgba(10, 65, 116, 0.14);
+  --a-text: #001d39;
+  --a-muted: #44678a;
+  --a-accent: #0a4174;
+  --a-accent-2: #4e8ea2;
+  --a-user: #0a4174;
+  --a-user-text: #ffffff;
+}
+.assistant[data-theme="dark"] {
+  --a-bg: radial-gradient(120% 80% at 50% 0%, #1d5a93 0%, #10294a 62%);
+  --a-card: rgba(189, 216, 233, 0.07);
+  --a-border: rgba(189, 216, 233, 0.14);
+  --a-text: #e8f3fb;
+  --a-muted: #aecbdf;
+  --a-accent: #7bbde8;
+  --a-accent-2: #4e8ea2;
+  --a-user: #bdd8e9;
+  --a-user-text: #001d39;
+}
+.orb-spin { animation: orb-spin 14s linear infinite; }
+.orb-spin-fast { animation: orb-spin 3.2s linear infinite; }
+.orb-spin-rev { animation: orb-spin 22s linear infinite reverse; }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+.orb-ring { animation: orb-ring 2.2s ease-out infinite; }
+@keyframes orb-ring { from { transform: scale(0.9); opacity: 0.55; } to { transform: scale(1.7); opacity: 0; } }
+.voice-bar { animation: voice-bar 0.9s ease-in-out infinite; transform-origin: center; }
+@keyframes voice-bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+
+/* ---------- Public website ---------- */
+.grain { position: relative; isolation: isolate; }
+.grain::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.35; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+}
+.text-gradient { background: linear-gradient(120deg, var(--primary), var(--teal) 55%, var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.float-slow { animation: float 7s ease-in-out infinite; }
+.float-slower { animation: float 9s ease-in-out infinite reverse; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.spotlight { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%); }
+
+/* Colour tones: each card gets one of a few brand hues so neighbouring cards can be told apart.
+   --tone is the solid colour (white icons sit on it), --tone-soft a light tint for the card, --tone-ink text in that hue. */
+.tone {
+  --tone-soft: color-mix(in srgb, var(--tone) 6%, var(--card));
+  --tone-line: color-mix(in srgb, var(--tone) 28%, var(--card));
+  --tone-ink: color-mix(in srgb, var(--tone) 72%, black);
+  --glow: color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.dark .tone {
+  --tone-soft: color-mix(in srgb, var(--tone) 16%, var(--card));
+  --tone-line: color-mix(in srgb, var(--tone) 38%, var(--card));
+  --tone-ink: color-mix(in srgb, var(--tone) 45%, white);
+}
+/* Four calm, related hues from the brand's blue family: professional, yet each card can be told apart. */
+.tone-blue { --tone: var(--tone-a); }
+.tone-teal { --tone: var(--tone-b); }
+.tone-indigo { --tone: var(--tone-c); }
+.tone-steel { --tone: var(--tone-d); }
+
+/* Light colour bands behind alternate sections of the public site. */
+.band { background: linear-gradient(180deg, var(--band-from) 0%, var(--band-to) 100%); }
+.dark .band { background: color-mix(in srgb, var(--muted) 60%, transparent); }
+
+/* The hero's wash of sky blue and a little teal. */
+.hero-wash {
+  background:
+    radial-gradient(55% 50% at 82% 14%, var(--wash-a), transparent 70%),
+    radial-gradient(40% 45% at 0% 58%, var(--wash-b), transparent 70%),
+    linear-gradient(180deg, var(--wash-from) 0%, var(--wash-to) 100%);
+}
+.dark .hero-wash { background: radial-gradient(60% 50% at 75% 20%, var(--glow), transparent 70%), radial-gradient(40% 40% at 5% 60%, var(--glow), transparent 70%); }

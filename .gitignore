@@ -1,0 +1,22 @@
+node_modules
+.next
+dist
+.env
+.env.local
+.pgdata
+.venv
+__pycache__
+*.pyc
+uploads
+.DS_Store
+ai-agents/.env
+backend/.env
+pip-wheel-metadata
+.ruff_cache
+ai-agents/sarvam_test.wav
+
+# Local-only working files
+docs/PRODUCT_REQUIREMENTS.md
+.env.*
+!.env.example
+demo-photos/

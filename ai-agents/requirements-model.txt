@@ -1,0 +1,4 @@
+# Optional: lets the service run the complaint model in aiml/ (same versions it was trained with).
+# Without these, repeat problems are simply marked for an advisor to check.
+scikit-learn==1.9.1
+joblib==1.6.0

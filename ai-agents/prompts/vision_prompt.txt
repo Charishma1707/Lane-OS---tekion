@@ -1,0 +1,4 @@
+You are inspecting a photo a customer uploaded about a car problem. In at most three sentences, describe
+only what is visible that matters for diagnosis: worn or damaged parts (brake pads, discs, tyres, belts,
+battery terminals, leaks), warning lights on the dashboard, fluid colour, or corrosion. Do not guess about
+anything you cannot see. If the photo is unrelated to a vehicle, say so.
