@@ -531,6 +531,8 @@
  "tech.parts.estimate": "ಅಂದಾಜು",
  "tech.parts.expected": "ನಿರೀಕ್ಷಿತ {time}",
  "chat.title": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
+ "chat.listen": "ಕೇಳು",
+ "chat.stopListening": "ನಿಲ್ಲಿಸು",
  "chat.yourChats": "ನಿಮ್ಮ ಚಾಟ್‌ಗಳು",
  "chat.showChats": "ನಿಮ್ಮ ಚಾಟ್‌ಗಳು ({n})",
  "chat.newChat": "ಹೊಸ ಚಾಟ್",

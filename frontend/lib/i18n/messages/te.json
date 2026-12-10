@@ -531,6 +531,8 @@
  "tech.parts.estimate": "అంచనా",
  "tech.parts.expected": "ఆశించిన సమయం {time}",
  "chat.title": "సమస్యను నివేదించండి",
+ "chat.listen": "వినండి",
+ "chat.stopListening": "ఆపు",
  "chat.yourChats": "మీ చాట్‌లు",
  "chat.showChats": "మీ చాట్‌లు ({n})",
  "chat.newChat": "కొత్త చాట్",

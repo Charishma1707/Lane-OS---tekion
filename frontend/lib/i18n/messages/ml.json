@@ -531,6 +531,8 @@
  "tech.parts.estimate": "മതിപ്പുകണക്ക്",
  "tech.parts.expected": "പ്രതീക്ഷിക്കുന്നത് {time}",
  "chat.title": "പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക",
+ "chat.listen": "ശ്രദ്ധിക്കുക",
+ "chat.stopListening": "നിർത്തുക",
  "chat.yourChats": "നിങ്ങളുടെ ചാറ്റുകൾ",
  "chat.showChats": "നിങ്ങളുടെ ചാറ്റുകൾ ({n})",
  "chat.newChat": "പുതിയ ചാറ്റ്",

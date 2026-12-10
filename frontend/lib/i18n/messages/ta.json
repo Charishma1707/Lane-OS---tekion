@@ -531,6 +531,8 @@
  "tech.parts.estimate": "மதிப்பீடு",
  "tech.parts.expected": "எதிர்பார்க்கப்படும் {time}",
  "chat.title": "சிக்கலைப் புகாரளியுங்கள்",
+ "chat.listen": "கேளுங்கள்",
+ "chat.stopListening": "நிறுத்து.",
  "chat.yourChats": "உங்கள் அரட்டைகள்",
  "chat.showChats": "உங்கள் அரட்டைகள் ({n})",
  "chat.newChat": "புதிய அரட்டை",

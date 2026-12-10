@@ -1,16 +1,18 @@
 'use client';
 
-import { ShieldAlert } from 'lucide-react';
+import { Loader2, ShieldAlert, Square, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import { StreamedText } from '@/components/motion/StreamedText';
 import { fileUrl } from '@/lib/api';
-import { useT } from '@/lib/i18n/I18nProvider';
+import { useReadAloud } from '@/hooks/useReadAloud';
+import { useI18n } from '@/lib/i18n/I18nProvider';
 import { cn } from '@/lib/utils';
 import type { ChatMessage } from '@/types';
 
 /** The conversation, oldest first: the customer on the right, LaneOS on the left, danger warnings made to stand out. */
 export function ChatThread({ messages }: { messages: ChatMessage[] }) {
-  const t = useT();
+  const { t, lang } = useI18n();
+  const voice = useReadAloud();
   // Replies already there when the chat opened are shown as they are; only ones that arrive afterwards are written out.
   const [seen] = useState(() => new Set(messages.map((m) => m.id)));
   return (
@@ -39,6 +41,15 @@ export function ChatThread({ messages }: { messages: ChatMessage[] }) {
                 </div>
               )}
               {message.audioUrl && <audio controls src={fileUrl(message.audioUrl)} aria-label={t('chat.voiceNote')} className="h-10 w-56 max-w-full" />}
+              {!mine && message.text && (
+                <button type="button" onClick={() => (voice.playing === message.id || voice.loading === message.id ? voice.stop() : void voice.play(message.id, message.text, lang))}
+                  className="inline-flex items-center gap-1.5 rounded-full border bg-background/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  aria-pressed={voice.playing === message.id}>
+                  {voice.loading === message.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                    : voice.playing === message.id ? <Square className="size-3.5" aria-hidden /> : <Volume2 className="size-3.5" aria-hidden />}
+                  {voice.playing === message.id || voice.loading === message.id ? t('chat.stopListening') : t('chat.listen')}
+                </button>
+              )}
             </div>
           </li>
         );

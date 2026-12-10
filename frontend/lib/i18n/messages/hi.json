@@ -531,6 +531,8 @@
  "tech.parts.estimate": "अनुमान",
  "tech.parts.expected": "अपेक्षित {time}",
  "chat.title": "समस्या की रिपोर्ट करें",
+ "chat.listen": "सुनो",
+ "chat.stopListening": "रुको",
  "chat.yourChats": "आपकी चैट",
  "chat.showChats": "आपकी चैट ({n})",
  "chat.newChat": "नई चैट",

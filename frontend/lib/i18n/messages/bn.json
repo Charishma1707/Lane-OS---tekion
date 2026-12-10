@@ -531,6 +531,8 @@
  "tech.parts.estimate": "অ্যাস্টিমেট",
  "tech.parts.expected": "প্রত্যাশিত {time}",
  "chat.title": "সমস্যা রিপোর্ট করুন",
+ "chat.listen": "শোনো।",
+ "chat.stopListening": "থামো।",
  "chat.yourChats": "আপনার চ্যাট",
  "chat.showChats": "আপনার চ্যাট ({n})",
  "chat.newChat": "নতুন চ্যাট",

@@ -27,7 +27,13 @@ export class AssistantService {
     const heard = await this.ai.transcribe(audio.buffer, audio.originalname, audio.mimetype.split(';')[0]);
     if (!heard.text) throw new UpstreamError('I could not hear that clearly. Please try again or type your question.');
     const language = preferred ?? toAppLanguage(heard.language);
-    return { ...(await this.route(heard.text, language, () => this.ai.assistantAsk(heard.text, language, true, history, topic), actor, 'voice')), transcript: heard.text };
+    // Speech comes back as English text (so the answer is understood); the customer sees their words in their own language.
+    const shownTranscript = language === 'en' ? Promise.resolve(heard.text) : this.ai.translate(heard.text, language).catch(() => heard.text);
+    const [reply, transcript] = await Promise.all([
+      this.route(heard.text, language, () => this.ai.assistantAsk(heard.text, language, true, history, topic), actor, 'voice'),
+      shownTranscript,
+    ]);
+    return { ...reply, transcript };
   }
 
   private async route(message: string, language: AppLanguage, ask: () => Promise<AssistantReply>, actor?: AuthUser, by = 'typing') {

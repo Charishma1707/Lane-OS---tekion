@@ -531,6 +531,8 @@
  "tech.parts.estimate": "અંદાજ",
  "tech.parts.expected": "{time} અપેક્ષિત છે",
  "chat.title": "સમસ્યાની જાણ કરો",
+ "chat.listen": "સાંભળો",
+ "chat.stopListening": "થોભો.",
  "chat.yourChats": "તમારી ચેટ્સ",
  "chat.showChats": "તમારી ચેટ્સ ({n})",
  "chat.newChat": "નવી ચેટ",

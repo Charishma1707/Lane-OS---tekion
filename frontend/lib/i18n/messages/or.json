@@ -531,6 +531,8 @@
  "tech.parts.estimate": "ଆକଳନ",
  "tech.parts.expected": "{time} ଆଶା କରାଯାଉଛି",
  "chat.title": "ଏକ ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ",
+ "chat.listen": "ଶୁଣ |",
+ "chat.stopListening": "ରୁହନ୍ତୁ।",
  "chat.yourChats": "ଆପଣଙ୍କ ଚାଟ୍",
  "chat.showChats": "ଆପଣଙ୍କ ଚାଟ୍ ({n})",
  "chat.newChat": "ନୂତନ ଚାଟ୍",

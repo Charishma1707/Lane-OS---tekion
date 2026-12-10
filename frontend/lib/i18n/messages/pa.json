@@ -531,6 +531,8 @@
  "tech.parts.estimate": "ਅਨੁਮਾਨ",
  "tech.parts.expected": "ਉਮੀਦ {time}",
  "chat.title": "ਸਮੱਸਿਆ ਦੀ ਰਿਪੋਰਟ ਕਰੋ",
+ "chat.listen": "ਸੁਣੋ",
+ "chat.stopListening": "ਰੁਕੋ",
  "chat.yourChats": "ਤੁਹਾਡੀ ਚੈਟ",
  "chat.showChats": "ਤੁਹਾਡੀ ਚੈਟ ({n})",
  "chat.newChat": "ਨਵੀਂ ਚੈਟ",
