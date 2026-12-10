@@ -23,6 +23,15 @@ export class VehicleRepository {
     return this.db.appointment.count({ where: { vehicleId, technicianId } }).then((n) => n > 0);
   }
 
+  /** Another vehicle already using this number or VIN, if any (both are unique). */
+  findClash(registrationNo: string | undefined, vin: string | undefined, exceptId?: string) {
+    const or: Prisma.VehicleWhereInput[] = [];
+    if (registrationNo) or.push({ registrationNo: { equals: registrationNo, mode: 'insensitive' } });
+    if (vin) or.push({ vin: { equals: vin, mode: 'insensitive' } });
+    if (!or.length) return Promise.resolve(null);
+    return this.db.vehicle.findFirst({ where: { OR: or, ...(exceptId ? { id: { not: exceptId } } : {}) }, select: { customerId: true, registrationNo: true, vin: true } });
+  }
+
   create(data: Prisma.VehicleUncheckedCreateInput) {
     return this.db.vehicle.create({ data });
   }
