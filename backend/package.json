@@ -22,7 +22,8 @@
     "db:clear-samples": "tsx ../database/seed/clear-samples.ts",
     "db:reset": "prisma migrate reset --force --skip-seed --schema=../database/prisma/schema.prisma",
     "db:generate": "prisma generate --schema=../database/prisma/schema.prisma",
-    "postinstall": "prisma generate --schema=../database/prisma/schema.prisma"
+    "postinstall": "prisma generate --schema=../database/prisma/schema.prisma",
+    "db:seed:reminder-demo": "tsx ../database/seed/reminder-demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
