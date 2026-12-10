@@ -16,6 +16,7 @@
     "db:demo": "tsx ../database/seed/demo-story.ts",
     "db:seed:content": "tsx ../database/seed/content-only.ts",
     "db:seed:rules": "tsx ../database/seed/rules-only.ts",
+    "db:reset-reminders": "tsx ../database/seed/reset-reminders.ts",
     "db:seed:warehouses": "tsx ../database/seed/warehouses-only.ts",
     "db:seed": "tsx ../database/seed/index.ts",
     "db:clear-samples": "tsx ../database/seed/clear-samples.ts",
